@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>蔵書スキャナ</title>
+</head>
+<body>
+  <p id="msg">「978」で始まるバーコードを映してください</p>
+  <div id="reader"></div>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script>
+    const APP_URL = 'ここにURL';
+    const scanner = new Html5Qrcode('reader', {
+      formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13]
+    });
+    let done = false;
+    scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 280, height: 120 } },
+      async (text) => {
+        if (done || !/^97[89]/.test(text)) return;
+        done = true;
+        await scanner.stop();
+        location.href = APP_URL + '?isbn=' + text;
+      }
+    ).catch((e) => {
+      document.getElementById('msg').textContent = 'カメラNG: ' + e;
+    });
+  </script>
+</body>
+</html>
