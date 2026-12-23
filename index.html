@@ -15,6 +15,7 @@
       formatsToSupport: [Html5QrcodeSupportedFormats.EAN_13]
     });
     let done = false;
+        const mode = new URLSearchParams(location.search).get('mode') === 'admin' ? 'admin' : 'lend';
     scanner.start(
       { facingMode: 'environment' },
       { fps: 10, qrbox: { width: 280, height: 120 } },
@@ -22,7 +23,7 @@
         if (done || !/^97[89]/.test(text)) return;
         done = true;
         await scanner.stop();
-        location.href = APP_URL + '?isbn=' + text;
+        location.href = APP_URL + '?mode=' + mode + '&isbn=' + text;
       }
     ).catch((e) => {
       document.getElementById('msg').textContent = 'カメラNG: ' + e;
